@@ -26,7 +26,7 @@ The rest is AI-written nitty-gritty you probably don’t care about.
 - Optional Launch with ChatGPT, off by default; at Windows login it waits until ChatGPT appears. Tibo public reset previews/notices are distinguished from account observations. A public notice does not prove your account has reset.
 - English and Simplified Chinese, DPI-aware layout, tray alerts and explicit local history import.
 
-![Dashboard with synthetic readings](docs/dashboard.png)
+![Dashboard with synthetic readings](docs/dashboard-en.png)
 
 <details><summary>View light and dark settings</summary>
 
