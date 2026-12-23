@@ -1,0 +1,20 @@
+# Build artifacts
+**/.build/
+**/assets/
+**/bin/
+**/obj/
+*.exe
+*.dll
+*.pdb
+*.zip
+# Private runtime and tooling state
+state.json*
+*.log
+.env*
+*.lnk
+*.jsonl
+**/.codex/
+**/.vs/
+**/TestResults/
+Thumbs.db
+desktop.ini

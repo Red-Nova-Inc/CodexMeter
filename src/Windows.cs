@@ -1,0 +1,13 @@
+﻿using System;using System.Linq;using System.Collections.Generic;using System.Globalization;using System.Text.RegularExpressions;
+namespace Meter{public static class Windows{
+public static bool H(Sample s){return s!=null&&(s.Windows&1)!=0;}public static bool W(Sample s){return s!=null&&(s.Windows&2)!=0;}
+public static string Shape(int n){return n==3?"5小时＋周额度":n==2?"仅周额度":n==1?"仅5小时额度":"接口未提供额度窗口";}
+public static string Plan(object v){var s=v as string;return !string.IsNullOrWhiteSpace(s)&&Regex.IsMatch(s,@"^[A-Za-z][A-Za-z0-9 +_.-]{0,30}$")?s:null;}
+static object F(object o,string k){var d=o as Dictionary<string,object>;object v;return d!=null&&d.TryGetValue(k,out v)?v:null;}
+static double N(object o){if(o==null||o is bool||o is string)return double.NaN;double v;return double.TryParse(Convert.ToString(o,CultureInfo.InvariantCulture),NumberStyles.Float,CultureInfo.InvariantCulture,out v)&&!double.IsInfinity(v)?v:double.NaN;}
+public static Sample Parse(object m,long at,bool log){if(!(m is Dictionary<string,object>))return null;var s=new Sample{Windows=0,At=at,Plan=Plan(F(m,log?"plan_type":"planType")),AppHistorical=log};int occupied=0;foreach(object w in new[]{F(m,"primary"),F(m,"secondary")}){if(w==null)continue;double minutes=N(F(w,log?"window_minutes":"windowDurationMins"));if(double.IsNaN(minutes)||minutes<=0){s.Invalid|=4;continue;}int bit=minutes==300?1:minutes==10080?2:0;if(bit==0){s.Unknown=true;continue;}double val=N(F(w,log?"used_percent":"usedPercent")),end=N(F(w,log?"resets_at":"resetsAt"));if((occupied&bit)!=0){s.Invalid|=bit;s.Windows&=~bit;continue;}occupied|=bit;if(double.IsNaN(val)||val<0||val>100){s.Invalid|=bit;continue;}long t=double.IsNaN(end)||end!=Math.Truncate(end)||end<1000000000||end>=4102444800?0:(long)end;s.Windows|=bit;if(bit==1){s.Short=100-val;s.ShortEnd=t;}else{s.Week=100-val;s.WeekEnd=t;}}return s;}
+public static string Describe(Sample s){if(s==null)return "尚无读数";string main=s.Windows==0?(s.Invalid!=0?"返回的窗口格式异常":s.Unknown?"接口未提供可识别的5小时或周窗口":"接口未提供额度窗口"):Shape(s.Windows)+(s.Invalid!=0?" · 部分窗口无效":"");return (string.IsNullOrEmpty(s.Plan)?"":s.Plan+" · ")+main;}
+public static string Tray(Sample s){if(s==null)return "未获取额度";return (s.Windows==0?Describe(s):string.Join(" / ",new[]{H(s)?"5h "+s.Short.ToString("0")+"%":null,W(s)?"周 "+s.Week.ToString("0")+"%":null}.Where(x=>x!=null)));}
+public static double PerDay(Sample s,long now){return W(s)&&s.WeekEnd>now?s.Week/((s.WeekEnd-now)/86400d):double.NaN;}
+public static int Current(Book b,long at){var s=b.History.LastOrDefault(v=>v!=null&&v.At<=at)??(b.AppSamples??new List<Sample>()).LastOrDefault(v=>v!=null&&v.At<=at);return s==null?3:s.Windows;}
+}}

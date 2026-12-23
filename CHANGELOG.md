@@ -1,0 +1,15 @@
+﻿# Changelog
+
+## 0.6.9-alpha
+- Added GitHub and Bilibili profile links to the dashboard footer, with copyable URLs in the bilingual About dialog.
+- Public-ready source layout, privacy and build documentation.
+
+## Previous highlights
+- 0.6.8-alpha: optional per-user startup watcher, disabled by default.
+- 0.6.7-alpha: animated mascot (respects system motion settings).
+- 0.6.6-alpha: light/dark/auto themes, independent dock colors.
+- 0.6.5-alpha: adjustable refresh intervals, history hint and countdown copy.
+- 0.6.4-alpha: improved dock z-order for external overlapping windows.
+- 0.6.x: bilingual UI, icon and public notice card.
+- 0.5.x: opt-in history import and independent rate window shapes.
+- 0.4.x: native window-follow overlay and DPI fixes.
