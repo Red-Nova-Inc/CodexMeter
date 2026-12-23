@@ -1,28 +1,47 @@
-﻿# CodexMeter
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.gif">
+    <source media="(prefers-color-scheme: light)" srcset="docs/banner-light.gif">
+    <img alt="CodexMeter" src="docs/banner-light.gif" width="740">
+  </picture>
+</p>
+
+---
 
 [简体中文](README.md) · [Changelog](CHANGELOG.md) · [Downloads](https://github.com/Red-Nova-Inc/CodexMeter/releases)
 
-An independent personal Windows quota meter that sits beside the ChatGPT desktop window.
+**A Windows Codex quota meter that docks beside your ChatGPT window. Built around the 5-hour allowance that Plus users care about, it helps you make the most of your quota before it resets and automatically keeps an eye on Tibo’s reset news.** A personal third-party tool that doesn’t store your data remotely or modify the ChatGPT client.
 
-![Animated dock mascot, synthetic readings](docs/mascot.gif)
+![CodexMeter English dock panel](docs/dock-en.png)
 
 ## Features
+- **Focuses on the 5-hour allowance that Plus users care about, helps you make the most of it before the reset, and automatically keeps an eye on Tibo’s reset news.**
+
+The rest is AI-written nitty-gritty you probably don’t care about.
+
 - Local authenticated Codex allowance reads: 5-hour and weekly windows, including weekly-only plans, with honest cached/unknown states.
 - Countdown, 1/7/30-day trend, projected weekly remainder and full short-quota equivalents (adjustable empirical exchange ratio, default 6.5; not an official rate).
-- Nonactivating dock follows a recognized foreground ChatGPT desktop window; click to open dashboard. Light, dark and automatic appearance, separate customizable palettes.
+- Nonactivating dock follows a recognized foreground ChatGPT desktop window; click to open dashboard. Light, dark and automatic appearance, 12 separately customizable colors in each theme.
 - Blinks, glances and little tilts of the icon mascot; respects Windows animation settings, optional.
-- Optional Launch with ChatGPT, off by default. Tibo public reset heads-ups/notices distinguished from account observations.
+- Optional Launch with ChatGPT, off by default; at Windows login it waits until ChatGPT appears. Tibo public reset previews/notices are distinguished from account observations. A public notice does not prove your account has reset.
 - English and Simplified Chinese, DPI-aware layout, tray alerts and explicit local history import.
 
 ![Dashboard with synthetic readings](docs/dashboard.png)
 
+<details><summary>View light and dark settings</summary>
+
+![Light](docs/light.png)
+![Dark](docs/dark.png)
+
+</details>
+
 ## Install
 1. Windows 10/11 with .NET Framework 4.7.2+ and the official authenticated Codex CLI (PATH or OpenAI/Codex/bin). Download a portable ZIP from Releases, verify its SHA-256, and extract to a lasting folder. The EXE is unsigned. Treat Windows security prompts with care.
 2. Exit older running instances from the tray. Start `CodexMeter.exe`, or run `Preview-English.cmd` / `Preview-Chinese.cmd` for an offline synthetic demo.
-3. Forecast & alerts: choose history lookback, alert threshold, refresh every 30/60/90/180 seconds (default 180), with progressive failure backoff. Confirm same account before importing historical quota events.
+3. Forecast & alerts: choose history lookback, alert threshold, refresh every 30/60/90/180 seconds (default 180), with progressive failure backoff. If the sample is too small, try importing App quota history. Preview and confirm it belongs to the same account first.
 4. Dock settings: placement, light/dark/auto, two sets of individual colors and mascot option. Closing the dashboard hides it; use Exit to stop.
 5. Startup settings → Launch with ChatGPT → Save is opt-in, per Windows user. At logon only an offline watcher runs; the meter begins when a recognized desktop host appears. Exiting the meter manually suppresses restart in that window session. Closing GPT leaves the meter running.
-6. The dashboard footer links to this repository and the [Bilibili profile](https://space.bilibili.com/79623209).
+6. The icons and usernames in the dashboard footer link to this repository and the [Bilibili profile](https://space.bilibili.com/79623209). You can also copy the links from About.
 
 ## Uninstall
 Disable Launch with ChatGPT first, exit, then remove the extracted folder. If the executable was already removed, open Win+R → `shell:startup` and remove only `CodexMeter - Launch with ChatGPT.lnk`. Move/upgrades require re-linking from the new location. Remove `%LOCALAPPDATA%\CodexMeter-Alpha069` manually only if no longer needed. Existing old state is migrated read-only; older folders aren't changed.

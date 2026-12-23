@@ -1,10 +1,18 @@
-﻿# CodexMeter
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.gif">
+    <source media="(prefers-color-scheme: light)" srcset="docs/banner-light.gif">
+    <img alt="CodexMeter" src="docs/banner-light.gif" width="740">
+  </picture>
+</p>
+
+---
 
 [English](README.en.md) · [更新记录](CHANGELOG.md) · [下载 Releases](https://github.com/Red-Nova-Inc/CodexMeter/releases)
 
 **一个贴着 ChatGPT 窗口的 Windows Codex 额度观察台。重点关注Plus用户所关心的5小时额度，告诉你在重置前应该怎么合理蹬完额度，并自动持续关注Tibo的重置消息。** 个人第三方小工具，不储存数据或修改 ChatGPT 客户端。
 
-![黑白贴边卡和图标吉祥物（演示数据）](docs/mascot.gif)
+![CodexMeter 中文贴边面板](docs/dock-zh.png)
 
 ## 功能
 - **重点关注Plus用户所关心的5小时额度，告诉你在重置前应该怎么合理蹬完额度，并自动持续关注Tibo的重置消息**
