@@ -26,7 +26,7 @@
 - 靠窗口侧边显示，ChatGPT 前台可见、切换其他应用隐藏；点击回主面板。支持深色、浅色、自动外观和分别自定义 12 项颜色。
 - 图标会眨眼、看向鼠标并轻歪头；可关闭，遵循系统动画设置。
 - 可选随桌面 ChatGPT 启动：Windows 登录时仅等待，GPT 出现后再启动观察台。默认关闭。
-- Tibo 重置预告 / 通告与本机实测分开显示。公开公告不能证明你的账户已完成重置。
+- 主面板和贴边卡按时间列出 Tibo 已给出日期的每次未来重置，并保留最近一条历史。截止时间、发帖时间和账号实测分别标明。
 - 中英文、DPI 自适应、托盘提醒、可选历史导入。
 
 ![主面板（模拟额度，不代表任何账户）](docs/dashboard.png)
@@ -46,7 +46,7 @@
 5. 若希望伴随 GPT 启动：「启动设置」勾选「随 ChatGPT 自动启动」并保存；仅对当前 Windows 用户生效。移动或升级后从新位置重新关联。主界面底部有 GitHub 和 Bilibili 图标及用户名，可点击直达。另可在「关于」复制网址。相关链接：本仓库与 [Bilibili](https://space.bilibili.com/79623209) 主页。
 
 ## 卸载
-先取消「随 ChatGPT 自动启动」再退出并删除程序文件夹；若已删程序，Win+R → `shell:startup` 中仅删除名为 `CodexMeter - Launch with ChatGPT.lnk` 的快捷方式。旧记录保留在各版本的本地目录；只有不再需要时才手动删除 `%LOCALAPPDATA%\CodexMeter-Alpha069`。新版可只读迁移旧状态，旧版不会被改写。Windows 任务管理器禁用启动项时需自行启用。
+先取消「随 ChatGPT 自动启动」再退出并删除程序文件夹；若已删程序，Win+R → `shell:startup` 中仅删除名为 `CodexMeter - Launch with ChatGPT.lnk` 的快捷方式。旧记录保留在各版本的本地目录；只有不再需要时才手动删除 `%LOCALAPPDATA%\CodexMeter-Alpha0610`。新版可只读迁移旧状态，旧版不会被改写。Windows 任务管理器禁用启动项时需自行启用。
 
 ## 隐私和联网
 - 实时查询启动本地官方 CLI `app-server`，调用 `account/rateLimits/read`。沿用 CLI 登录机制，本程序不主动读取密码、认证令牌、账号邮箱或 ChatGPT 对话；标准错误被丢弃，不输出给用户。CLI 本身遵循 OpenAI 的服务和隐私条款，查询可能使用网络。
@@ -61,7 +61,7 @@
 ## 从源码构建
 在 Windows PowerShell 中进入 `src` 后运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1`（仅当前子进程，非永久更改策略）。需系统 .NET Framework 编译器，生成 `src\CodexMeter.exe` 和 `src\assets\CodexMeter.ico`。没有 NuGet 或第三方编译依赖。不承诺二进制逐字节重现，PE 时间戳、编译器和 GDI 渲染版本会影响哈希。
 
-离线检查：在 src 目录运行 `& .\CodexMeter.exe --self-test | Out-Host`，其余参数：`--footer-tests --about-tests --startup-tests --mascot-tests --theme-tests --refresh-tests --habit-tests --window-tests --import-tests --dock-tests --zorder-tests --portrait-tests --dpi-tests --alpha-tests`，每项分别运行。自动启动测试只在隔离桌面使用临时快捷方式。演示预览不需要账号；实机真实查询需自行确认。
+离线检查：在 src 目录运行 `& .\CodexMeter.exe --self-test | Out-Host`，其余参数：`--footer-tests --about-tests --startup-tests --mascot-tests --theme-tests --refresh-tests --habit-tests --window-tests --import-tests --dock-tests --zorder-tests --portrait-tests --timeline-tests --dpi-tests --alpha-tests`，每项分别运行。自动启动测试只在隔离桌面使用临时快捷方式。演示预览不需要账号；实机真实查询需自行确认。
 
 ## 声明
 个人独立项目。第三方图片素材及商标权利归各自权利人；请按适用权利使用。项目尚未选定代码许可证；公开可阅不等于许可复制、修改或再发布。

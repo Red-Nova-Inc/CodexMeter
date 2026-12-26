@@ -1,5 +1,10 @@
 ﻿# Changelog
 
+## 0.6.10-alpha
+
+- Both panels now list dated upcoming Tibo resets, plus the latest past record, in local time. Deadlines are not treated as confirmed account resets.
+- Keep the portrait and its single caption in both languages.
+
 ## 0.6.9-alpha
 - Added GitHub and Bilibili profile links to the dashboard footer, with copyable URLs in the bilingual About dialog.
 - Public-ready source layout, privacy and build documentation.

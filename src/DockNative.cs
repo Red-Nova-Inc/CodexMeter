@@ -3,12 +3,12 @@ namespace Meter {
 public struct DockSpot{public Rectangle R;public bool Inside;public DockSpot(Rectangle r,bool i){R=r;Inside=i;}}
 public static class DockLayout{
 static int Clamp(int n,int lo,int hi){return Math.Max(lo,Math.Min(n,Math.Max(lo,hi)));}
-public static DockSpot Place(Rectangle rect,Rectangle work,int dpi,bool zoom,int corner){
+public static DockSpot Place(Rectangle rect,Rectangle work,int dpi,bool zoom,int corner,int extra=0){
 double scale=Math.Max(96,Math.Min(480,dpi))/96d;Func<int,int> px=v=>(int)Math.Round(v*scale);Rectangle host=Rectangle.Intersect(rect,work);if(host.IsEmpty||host.Width<px(100)||host.Height<px(75))return new DockSpot(Rectangle.Empty,true);
-int gap=px(7),w=px(Chip.FW),h=px(Chip.FH),x,y;bool left=(corner==1||corner==3),bottom=corner>=2;
+int gap=px(7),w=px(Chip.FW),h=px(Chip.FH+extra),x,y;bool left=(corner==1||corner==3),bottom=corner>=2;
 int farR=rect.Right+gap,farL=rect.Left-gap-w;bool canR=!zoom&&farR+w<=work.Right&&farR>=work.Left,canL=!zoom&&farL>=work.Left&&farL+w<=work.Right;
 if(canR||canL){x=canR?farR:farL;y=bottom?host.Bottom-h-px(10):host.Top+px(53);return new DockSpot(new Rectangle(x,Clamp(y,work.Top,work.Bottom-h),w,Math.Min(h,work.Height)),false);}
-w=Math.Min(px(Chip.CW),host.Width);h=Math.Min(px(Chip.CH),host.Height);x=left?host.Left+gap:host.Right-gap-w;y=bottom?host.Bottom-h-px(12):host.Top+px(53);
+w=Math.Min(px(Chip.CW),host.Width);h=Math.Min(px(Chip.CH+extra),host.Height);x=left?host.Left+gap:host.Right-gap-w;y=bottom?host.Bottom-h-px(12):host.Top+px(53);
 return new DockSpot(new Rectangle(Clamp(x,host.Left,host.Right-w),Clamp(y,host.Top,host.Bottom-h),w,h),true);}
 public static bool Visible(bool enabled,bool known,bool minimized,bool cloaked,bool isRoot,bool foreground,bool pinMatches){return enabled&&known&&!minimized&&!cloaked&&isRoot&&foreground&&pinMatches;}
 }

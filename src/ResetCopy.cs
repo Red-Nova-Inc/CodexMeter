@@ -1,9 +1,12 @@
-﻿using System;
+﻿using System;using System.Collections.Generic;using System.Linq;using System.Globalization;
 namespace Meter{internal static class ResetCopy{
-public static string Title{get{return Ui.English?"Tibo · Quota Reset Announcements":"Tibo 额度重置公告";}}
-public static string Disclaimer{get{return Ui.English?"A public announcement does not confirm a reset for your account.":"公开公告不代表你的账号已经重置。";}}
-static string Status(Post p){return p==null?(Ui.English?"None recently":"暂无近期公告"):p.Kind=="公开跟进"?(Ui.English?"Reset notice":"重置通告"):(Ui.English?"Reset heads-up":"重置预告");}
-static bool Offline(string s){return s!=null&&(s.Contains("离线")||s.IndexOf("offline",StringComparison.OrdinalIgnoreCase)>=0);}
-public static string Brief(Post p,string feed){return (Ui.English?"Tibo · Reset announcements: ":"Tibo 额度重置公告：")+(Offline(feed)?(Ui.English?"Cached":"缓存"):Status(p));}
-public static string Alert(Post p){return Title+(Ui.English?": ":"：")+Status(p)+(Ui.English?". ":"。")+Disclaimer;}
-public static string[] Rows(Book b,string feed,bool demo){var p=b.Notice;string one=Status(p);if(p!=null)one+="  ·  "+Engine.Local(p.At)+(p.Due>0?(Ui.English?"  ·  Expected by ":"  ·  预计截至 ")+Engine.Local(p.Due):"");string src=Ui.English?"Source: Tibo (@thsottiaux)":"来源：Tibo（@thsottiaux）";src+=demo?(Ui.English?"  ·  Demo data":"  ·  演示数据"):Offline(feed)?(Ui.English?"  ·  Source offline; showing cached notices":"  ·  来源离线，仅显示缓存"):Ui.English?"  ·  Third-party index":"  ·  第三方索引";return new[]{Title,src,one,Disclaimer,(Ui.English?"Your account: ":"本账号实测：")+Ui.Text(b.Own)+(b.OwnAt>0?"  "+Engine.Local(b.OwnAt):"")};}}}
+public static string Title{get{return Ui.English?"Tibo reset monitor:":"Tibo重置监控：";}}
+public static string Disclaimer{get{return Ui.English?"Reported time = Tibo post time; public timing is not an account refill confirmation.":"发帖＝Tibo 发帖时间，公开时间非本账号到账时间。";}}
+static string DateLabel(Post p){if(p.Precision=="day"&&!string.IsNullOrEmpty(p.DayLabel))return p.DayLabel;return new DateTime(1970,1,1,0,0,0,DateTimeKind.Utc).AddSeconds(Timeline.Time(p)).ToLocalTime().ToString("yyyy-MM-dd HH:mm",CultureInfo.InvariantCulture);}
+internal static string Line(Post p,long now){string date=DateLabel(p);if(p.Kind==Timeline.Report)return Ui.English?"Last reset: "+date+" (reported)":"上一次重置于："+date+"（发帖）";
+if(p.Due<=now)return Ui.English?"Last reset: "+date+" (scheduled, unconfirmed)":"上一次重置于："+date+"（原定，未确认）";
+bool by=p.Precision=="by"||string.IsNullOrEmpty(p.Precision);return Ui.English?"Will reset: "+(by?"by ":"")+date:"将重置于："+date+(by?" 前":"");}
+internal static string[] Lines(Book b,long now){var list=Timeline.Select(b,now);var rows=list.Select(p=>Line(p,now)).ToList();if(!list.Any(x=>Timeline.Time(x)<=now))rows.Add(Ui.English?"Last reset: no record yet":"上一次重置于：暂无记录");return rows.ToArray();}
+public static string Alert(Post p){return Title+" · "+Line(p,Engine.Now)+". "+Disclaimer;}
+public static string[] Rows(Book b,string feed,bool demo){var rows=new List<string>{Title};rows.AddRange(Lines(b,Engine.Now));string src=Ui.English?"Source: Tibo (@thsottiaux)":"来源：Tibo（@thsottiaux）";bool offline=feed!=null&&(feed.Contains("离线")||feed.IndexOf("offline",StringComparison.OrdinalIgnoreCase)>=0);src+=demo?(Ui.English?" · Demo":" · 演示"):offline?(Ui.English?" · Cached":" · 缓存"):Ui.English?" · Third-party index":" · 第三方索引";rows.Add(src);rows.Add(Disclaimer);rows.Add((Ui.English?"Your account: ":"本账号实测：")+Ui.Text(b.Own)+(b.OwnAt>0?"  "+Engine.Local(b.OwnAt):""));return rows.ToArray();}
+}}

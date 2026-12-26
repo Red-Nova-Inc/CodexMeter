@@ -23,7 +23,7 @@ The rest is AI-written nitty-gritty you probably don’t care about.
 - Countdown, 1/7/30-day trend, projected weekly remainder and full short-quota equivalents (adjustable empirical exchange ratio, default 6.5; not an official rate).
 - Nonactivating dock follows a recognized foreground ChatGPT desktop window; click to open dashboard. Light, dark and automatic appearance, 12 separately customizable colors in each theme.
 - Blinks, glances and little tilts of the icon mascot; respects Windows animation settings, optional.
-- Optional Launch with ChatGPT, off by default; at Windows login it waits until ChatGPT appears. Tibo public reset previews/notices are distinguished from account observations. A public notice does not prove your account has reset.
+- Optional Launch with ChatGPT, off by default; at Windows login it waits until ChatGPT appears. Both views list each known upcoming Tibo reset and the latest past entry. Deadlines, report times, and account observations are shown separately.
 - English and Simplified Chinese, DPI-aware layout, tray alerts and explicit local history import.
 
 ![Dashboard with synthetic readings](docs/dashboard-en.png)
@@ -44,7 +44,7 @@ The rest is AI-written nitty-gritty you probably don’t care about.
 6. The icons and usernames in the dashboard footer link to this repository and the [Bilibili profile](https://space.bilibili.com/79623209). You can also copy the links from About.
 
 ## Uninstall
-Disable Launch with ChatGPT first, exit, then remove the extracted folder. If the executable was already removed, open Win+R → `shell:startup` and remove only `CodexMeter - Launch with ChatGPT.lnk`. Move/upgrades require re-linking from the new location. Remove `%LOCALAPPDATA%\CodexMeter-Alpha069` manually only if no longer needed. Existing old state is migrated read-only; older folders aren't changed.
+Disable Launch with ChatGPT first, exit, then remove the extracted folder. If the executable was already removed, open Win+R → `shell:startup` and remove only `CodexMeter - Launch with ChatGPT.lnk`. Move/upgrades require re-linking from the new location. Remove `%LOCALAPPDATA%\CodexMeter-Alpha0610` manually only if no longer needed. Existing old state is migrated read-only; older folders aren't changed.
 
 ## Privacy
 - Live quota uses the installed official Codex CLI subprocess in app-server mode and `account/rateLimits/read`. The meter does not directly read credentials, email, or ChatGPT conversations. The authenticated CLI can use the network under OpenAI's terms.
@@ -59,7 +59,7 @@ Separate overlay, not a native ChatGPT plugin; browser tabs are not recognized. 
 ## Build from source
 Open Windows PowerShell in src and run `powershell -NoProfile -ExecutionPolicy Bypass -File .\Build.ps1` (process-scoped, no permanent policy change). Uses installed .NET Framework compiler and generates `src\CodexMeter.exe` and `src\assets\CodexMeter.ico`. No NuGet dependencies. Byte-for-byte reproducibility is not promised because PE timestamps, compiler and GDI versions can differ.
 
-Offline QA: run `& .\CodexMeter.exe --self-test | Out-Host`; one at a time repeat with `--footer-tests --about-tests --startup-tests --mascot-tests --theme-tests --refresh-tests --habit-tests --window-tests --import-tests --dock-tests --zorder-tests --portrait-tests --dpi-tests --alpha-tests`. Startup QA uses isolated desktop and temporary shortcuts; does not register actual startup. Screenshots in docs are synthetic demo data, not captured conversations.
+Offline QA: run `& .\CodexMeter.exe --self-test | Out-Host`; one at a time repeat with `--footer-tests --about-tests --startup-tests --mascot-tests --theme-tests --refresh-tests --habit-tests --window-tests --import-tests --dock-tests --zorder-tests --portrait-tests --timeline-tests --dpi-tests --alpha-tests`. Startup QA uses isolated desktop and temporary shortcuts; does not register actual startup. Screenshots in docs are synthetic demo data, not captured conversations.
 
 ## Disclaimer
 Independent personal project. Rights to third-party images and trademarks remain with their respective owners; use them with appropriate permissions. No code license has been selected; public visibility alone does not grant permission to copy, modify or redistribute.
