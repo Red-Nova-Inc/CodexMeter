@@ -1,5 +1,10 @@
 ﻿# Changelog
 
+## 0.6.11-alpha
+
+- Read verified NextReset events first and use codex-reset.com for fallback. Preserve the last readings if both sources fail.
+- Track revisions and withdrawals. Distinguish upcoming deadlines from completed resets, including when a post announces both. Show the source and label Plus-only reports.
+
 ## 0.6.10-alpha
 
 - Both panels now list dated upcoming Tibo resets, plus the latest past record, in local time. Deadlines are not treated as confirmed account resets.

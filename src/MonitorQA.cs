@@ -1,0 +1,33 @@
+using System;using System.Linq;using System.IO;using System.Collections.Generic;using System.Drawing;
+namespace Meter {internal static class MonitorQA {
+ static int count; static void OK(bool p,string why){if(!p)throw new Exception("monitor: "+why);count++;}
+ static long At(string s){return (long)(DateTimeOffset.Parse(s).UtcDateTime-new DateTime(1970,1,1)).TotalSeconds;}
+ const string nowTxt="2026-12-27T07:20:00Z",posted="2026-12-27T01:21:52Z",due="2026-12-28T00:00:00Z",id="2136995950824673692",url="https://x.com/thsottiaux/status/"+id;
+ static object J(object o){return Engine.Json().DeserializeObject(Engine.Json().Serialize(o));}
+ static object E(string state,string target,int rev,string verified){return new{eventId="example",revision=rev,resetType="automatic_global",lifecycle=state,verificationStatus=verified,expectedAt=target,announcementAt=posted,targetWindowText="Lands by 4pm PST",sourceUrl=url,evidence=new[]{new{tier="primary",role="announcement",verificationStatus="primary_verified",publishedAt=posted,sourceUrl=url}}};}
+ static object Snapshot(params object[] events){return J(new {schemaVersion="1.0",dataAsOf=nowTxt,events=events});}
+ static object Backup(string txt){return J(new{fetched_at=nowTxt,stale=false,profile=new{handle="thsottiaux"},tweets=new[]{new{id=id,at=posted,url=url,text=txt}}});}
+ static string txt="Plus reset got a bit stuck, but done now.\nTomorrow there is another one to celebrate the holidays. Lands by 4pm PST.\nhttps://t.co/kNRVie2zPr";
+ internal static void Run(){long now=At(nowTxt);object ev=E("scheduled",due,1,"primary_verified"), good=Snapshot(ev),bak=Backup(txt);var b=new Book();int calls=0;
+ Func<string,object> fetch=u=>{calls++;return u==Monitor.Events?good:bak;};
+ var banner=Monitor.Fetch(b,now,fetch);Monitor.Apply(b,banner,now);OK(calls==2&&banner.Primary&&b.NewsProvider.Contains("NextReset"),"primary structured + matched missing confirmation");
+ OK(Timeline.Select(b,now).Count==2&&b.ResetEvents[0].Scope=="Plus"&&b.ResetEvents[1].Due==At(due),"separate prior Plus and future UTC");
+ OK(At(due)==At("2026-12-28T08:00:00+08:00"),"Beijing exact");
+ Monitor.Apply(b,Monitor.Fetch(b,now+120,fetch),now+120);OK(calls==2,"minimum interval with same state");
+ var next=Monitor.Parse(Snapshot(ev,E("scheduled","2026-12-28T02:00:00Z",2,"primary_verified")),now);Monitor.Apply(b,next,now);OK(Timeline.Select(b,now).Count==2&&b.ResetEvents.Count(p=>p.Kind==Timeline.Plan)==1&&b.ResetEvents.Any(p=>p.Due==At("2026-12-28T02:00:00Z")),"revised replaces previous target; supplemental confirmation retained");
+ var copy=Engine.Json().Deserialize<Book>(Engine.Json().Serialize(b));OK(copy.PrimaryKnown.Contains(id)&&Timeline.Select(copy,now).Count==2,"persist sources revisions and suppression");
+ Monitor.Apply(b,Monitor.Parse(Snapshot(E("retracted",due,3,"primary_verified")),now),now);OK(b.ResetEvents.Count==0,"retracted removes stale rows");var fb=Monitor.Fetch(b,now+900,u=>{if(u==Monitor.Events)throw new IOException();return bak;});Monitor.Apply(b,fb,now+900);OK(b.ResetEvents.Count==0,"backup may not resurrect retraction");
+ foreach(object bad in new object[]{null,J(new{schemaVersion="1.0",dataAsOf="2026-12-01T00:00:00Z",events=new object[0]}),J(new{schemaVersion="2.0",events=new object[0]})}){var fresh=new Book();var r=Monitor.Fetch(fresh,now,u=>u==Monitor.Events?bad:bak);Monitor.Apply(fresh,r,now);OK(!r.Primary&&fresh.ResetEvents.Count==2&&fresh.NewsProvider==Monitor.CR,"fallback on missing/stale/schema");}
+ calls=0;var empty=Monitor.Fetch(new Book(),now,u=>{calls++;return Snapshot();});OK(calls==1&&empty.Items.Count==0&&empty.Primary,"empty valid primary not an outage");
+ OK(Monitor.Parse(Snapshot(E("expired_unconfirmed",due,1,"primary_verified"),E("confirmed",due,2,"inferred")),now).Items.Count==0,"unconfirmed and speculative excluded");
+ var primaryOnly=Monitor.Fetch(new Book(),now,u=>{if(u==Monitor.Fallback)throw new IOException();return good;});OK(primaryOnly.Primary&&primaryOnly.Items.Count==1,"unavailable supplement cannot defeat primary");
+ var fixture=new Book();Monitor.Apply(fixture,banner,now);bool failed=false;try{Monitor.Apply(fixture,Monitor.Fetch(fixture,now+901,u=>{throw new IOException();}),now+901);}catch(IOException){failed=true;}OK(failed&&fixture.ResetEvents.Count==2,"both offline preserve records");OK(Timeline.Select(fixture,At(due)+1).Single().Scope=="Plus","expired deadline does not create a completion");
+ var maybe=Sources.ParseEvents(Backup("Maybe a reset tomorrow by 4pm PST?"),now);OK(maybe.Count==0,"speculation");OK(Sources.ParseEvents(Backup("Lands by 4pm PST."),now).Count==0,"unattributed clock ignored");OK(Sources.ParseEvents(Backup("No reset coming tomorrow by 4pm PST."),now).Count==0,"negative");
+ var older=Monitor.Fetch(b,now+1900,u=>u==Monitor.Events?good:bak);OK(!older.Primary,"reject revision rollback across polls");
+ var missed=Monitor.Fetch(new Book(),now,u=>u==Monitor.Events?Snapshot(E("expired_unconfirmed",due,2,"primary_verified")):bak);OK(missed.Items.Count==1&&missed.Items[0].Scope=="Plus","late first launch recovers only confirmed report");
+ var retained=new Book();Monitor.Apply(retained,banner,now);Monitor.Apply(retained,Monitor.Parse(Snapshot(),now),now);OK(Timeline.Select(retained,now).Single().Kind==Timeline.Report,"empty snapshot cannot erase previous confirmation");Ui.Use("en");OK(ResetCopy.DockTitle(retained,"offline").Contains("Cached")&&ResetCopy.Provider(new Book())=="Awaiting update","compact offline and pending provenance");Ui.Use("zh");
+ Console.WriteLine("PASS "+count+" provider assertions");}
+ internal static void Render(string folder){var b=Tests.DisplayDemo();b.Notice=null;b.ResetEvents.Clear();var batch=Monitor.Fetch(b,Engine.Now,Monitor.ReadJson);Monitor.Apply(b,batch,Engine.Now);Console.WriteLine("Provider: "+b.NewsProvider);
+ foreach(string lang in new[]{"zh","en"}){Ui.Use(lang);foreach(string row in ResetCopy.Rows(b,b.NewsProvider,false))Console.WriteLine(row);using(var f=new Dashboard(true,true,b))using(var c=new Chip(f.Canvas,null))using(var bmp=new Bitmap(970,800))using(var g=Graphics.FromImage(bmp)){f.Canvas.Demo=false;f.Canvas.FeedState=b.NewsProvider;f.Canvas.DPI=96;f.Canvas.QASeen=new List<string>();f.Canvas.Page(g,650,true);if(!ResetCopy.Lines(b,Engine.Now).All(x=>f.Canvas.QASeen.Contains(x)))throw new Exception("Missing actual panel row");Chip.FitFailures=0;c.PaintCard(g,new Rectangle(654,0,Chip.CW,Chip.CH+16*(ResetCopy.Lines(b,Engine.Now).Length-1)),true);if(Chip.FitFailures!=0)throw new Exception("Actual dock text overflow");bmp.Save(Path.Combine(folder,"monitor-"+lang+".png"),System.Drawing.Imaging.ImageFormat.Png);}}
+ }
+}}

@@ -32,6 +32,11 @@ if(dateOnly){if(z=="")off=TimeZoneInfo.FindSystemTimeZoneById("Pacific Standard 
 int h=int.Parse(m.Groups["h"].Value),min=m.Groups["m"].Success?int.Parse(m.Groups["m"].Value):0;string ap=m.Groups["ap"].Value.ToLowerInvariant();if(ap!=""){if(h<1||h>12)return null;h=h%12+(ap=="pm"?12:0);}else if(h>23)return null;
 return Copy(p,Plan,(long)(new DateTimeOffset(day.Value.AddHours(h).AddMinutes(min),off)-Origin).TotalSeconds,m.Groups["op"].Value.Equals("at",StringComparison.OrdinalIgnoreCase)?"at":"by");}
 internal static List<Post> Parse(List<Post> records){var events=new List<Post>();foreach(var p in records.OrderBy(x=>x.At)){var s=p.Text;
+ // Referencing "another one" is accepted only after an explicit same-post reset confirmation.
+ var chain=Regex.Match(s,@"^\s*(?:(?<scope>Plus)\s+)?reset got (?:a bit )?stuck,? but (?:is )?done now[.!]\s*(?<tail>.*)$",I|RegexOptions.Singleline);
+ if(chain.Success){var r=Copy(p,Report,0,"reported");r.Scope=chain.Groups["scope"].Success?"Plus":null;events.Add(r);
+ var next=Regex.Match(chain.Groups["tail"].Value,@"^\s*(?<day>Tomorrow|Today) there is another one(?: to celebrate the holidays)?[.!]\s*Lands? (?<time>(?:by|at|before) \d{1,2}(?::\d\d)?\s*(?:am|pm)?\s+(?:PST|PDT|UTC|GMT))\.?(?:\s+https://t\.co/\w+)?\s*$",I);
+ if(next.Success){var sm=Stamp.Match(next.Groups["day"].Value+" "+next.Groups["time"].Value);if(sm.Success){var ev=StampOf(p,sm,false);if(ev!=null)events.Add(ev);}}}
 foreach(var raw in Regex.Split(s,@"(?<=[.!?;])\s+|[\r\n]+")){string clause=raw.Trim();if(Bad(clause))continue;
 bool connected=events.Any(e=>e.Kind==Plan&&e.At<p.At&&p.At-e.At<48*3600&&Math.Abs(e.Due-p.At)<36*3600);
 bool report=Reported(clause)||(connected&&(p.Id=="2134413765903069224"&&clause.StartsWith("Back to 100%.",StringComparison.Ordinal)||clause.StartsWith("Mostly propagated",StringComparison.OrdinalIgnoreCase)&&HasReset(s)));
@@ -53,6 +58,6 @@ foreach(var r in all.Where(p=>p.Kind==Report&&p.At<=now)){var prior=all.Where(p=
 .OrderBy(p=>Math.Abs(p.Due-r.At)).ThenBy(p=>p.Due).FirstOrDefault();if(prior!=null)covered.Add(prior.Due);}
 var kept=all.Where(p=>p.Kind==Report||!covered.Contains(p.Due)).ToList();
 var result=kept.Where(p=>p.Kind==Plan&&p.Due>now).OrderBy(p=>p.Due).ToList();
-var past=kept.Where(p=>Time(p)<=now).OrderByDescending(Time).ThenByDescending(p=>p.Kind==Report).FirstOrDefault();if(past!=null)result.Add(past);return result;}
+var past=kept.Where(p=>p.Kind==Report&&Time(p)<=now).OrderByDescending(Time).ThenByDescending(p=>p.Kind==Report).FirstOrDefault();if(past!=null)result.Add(past);return result;}
 }
 }
