@@ -1,4 +1,11 @@
-﻿# Changelog
+# Changelog
+
+## 0.6.12-alpha
+
+- Separate **Last Tibo reset** (public reporting) from **Last actual reset** (the first corroborated local observation of a weekly refill). Hover to see the observation interval. A normal 5-hour refresh does not count.
+- Recognize NextReset’s own dated confirmation when backed by the original Tibo announcement. Retain a later, independently announced reset even when the tracker grouped both into one event. Day-only promises stay in their source timezone.
+- Startup immediately rechecks public reports even when upgrading from a recently refreshed older build. Manual refresh also checks the feeds, with a short debounce. Offline reports are retained.
+- Verified local observations stay separate from announcements and optional imported history. When old device readings are shown, their account is explicitly unverified.
 
 ## 0.6.11-alpha
 

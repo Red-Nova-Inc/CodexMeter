@@ -1,4 +1,4 @@
-﻿using System;using System.Linq;using System.Collections.Generic;using System.Drawing;
+using System;using System.Linq;using System.Collections.Generic;using System.Drawing;
 namespace Meter{internal static class TimelineQA{
 static int n;static void OK(bool ok,string why){if(!ok)throw new Exception("timeline test: "+why);n++;}
 static long T(string s){return (long)(DateTimeOffset.Parse(s).UtcDateTime-new DateTime(1970,1,1)).TotalSeconds;}
@@ -11,22 +11,22 @@ internal static void Run(){var a=Tweet("2136547424890200433","2026-12-25T19:39:0
 var b=Tweet("2136595292728484104","2026-12-25T22:49:00Z","Mostly propagated. Second reset landing tomorrow by 4pm PST. Enjoy the holidays.");long now=T("2026-12-26T04:46Z"),first=T("2026-12-25T21:00Z"),second=T("2026-12-27T00:00Z"),report=T("2026-12-25T22:49Z");
 var raw=Feed(now,b,a,a,b);OK(raw.Count==3&&raw.Any(e=>e.Due==first)&&raw.Any(e=>e.Due==second)&&raw.Any(e=>e.Kind==Timeline.Report&&e.At==report),"actual Christmas pair, two effects in same post");
 var book=new Book();Timeline.Merge(book,raw);Timeline.Merge(book,raw);Timeline.Merge(book,new List<Post>());var v=Timeline.Select(book,now);OK(book.ResetEvents.Count==3&&v.Count==2&&v[0].Due==second&&v[1].At==report,"no duplicates, last confirmed and second future, even when feed empty");
-foreach(string lang in new[]{"zh","en"}){Ui.Use(lang);OK(Surface.PortraitCaptionText==(lang=="en"?"Long live Tibo":"Tibo的恩情还不完"),"single exact portrait caption");var lines=ResetCopy.Lines(book,now);OK(ResetCopy.Title==(lang=="en"?"Tibo reset monitor:":"Tibo重置监控：")&&lines[0].StartsWith(lang=="en"?"Will reset:":"将重置于：")&&lines[1].StartsWith(lang=="en"?"Last reset:":"上一次重置于："),"exact revised labels");OK(lines.Length==2&&lines[0].Contains(Stamp(second))&&lines[1].Contains(Stamp(report)),"localized timestamps");
+foreach(string lang in new[]{"zh","en"}){Ui.Use(lang);OK(Surface.PortraitCaptionText==(lang=="en"?"Long live Tibo":"Tibo的恩情还不完"),"single exact portrait caption");var lines=ResetCopy.Lines(book,now);OK(ResetCopy.Title==(lang=="en"?"Tibo reset monitor:":"Tibo重置监控：")&&lines[0].StartsWith(lang=="en"?"Will reset:":"将重置于：")&&lines[1].StartsWith(lang=="en"?"Last Tibo reset:":"上一次Tibo重置于："),"exact revised labels");OK(lines.Length==3&&lines[0].Contains(Stamp(second))&&lines[1].Contains(Stamp(report)),"localized timestamps");
 OK(!lines.Any(l=>l.Contains("预告")||l.Contains("heads-up")),"no ambiguous phrases");}
-Ui.Use("zh");OK(ResetCopy.Lines(book,second).Length==1&&ResetCopy.Lines(book,second)[0].Contains(Stamp(report)),"equal timestamp moves to past, no phantom completion");
+Ui.Use("zh");OK(ResetCopy.Lines(book,second).Length==2&&ResetCopy.Lines(book,second)[0].Contains(Stamp(report)),"equal timestamp moves to past, no phantom completion");
 var saved=Engine.Json().Deserialize<Book>(Engine.Json().Serialize(book));OK(Timeline.Select(saved,now).Count==2,"persisted across restarts");
 long dec=T("2026-12-31T20:00Z");var jan=Tweet("2136000000000000001","2026-12-31T18:00Z","Reset landing today by 4pm PST and tomorrow by 4pm PST.");
 var update=Tweet("2136000000000000002","2026-12-31T19:00Z","Reset scheduled on January 1 at 4pm PST.");var syn=new Book();Timeline.Merge(syn,Feed(dec,jan,update));var dates=Timeline.Select(syn,dec);OK(dates.Count==2&&dates[0].Due==T("2027-01-01T00:00Z")&&dates[1].Due==T("2027-01-02T00:00Z"),"two future dates, cross-year, repeated same time");
-OK(ResetCopy.Lines(syn,dec).Length==3&&ResetCopy.Lines(syn,dec)[2].Contains("暂无记录"),"always show historical slot");
+OK(ResetCopy.Lines(syn,dec).Length==4&&ResetCopy.Lines(syn,dec)[2].Contains("暂无记录"),"always show historical slot");
 OK(Feed(dec,Tweet("2136000000000000003","2026-12-31T12:00Z","Reset coming soon.")).Count==0,"unknown date is not post time");OK(Feed(dec,Tweet("2136000000000000003","2026-12-31T12:00Z","No reset coming tomorrow by 4pm PST.")).Count==0,"negative");
 var undated=Feed(dec,Tweet("2136000000000000003","2026-12-31T12:00Z","Reset scheduled on January 3."));OK(undated.Count==1&&undated[0].DayLabel=="2027-01-03 PT"&&!ResetCopy.Line(undated[0],dec).Contains("00:00"),"date precision preserved");
 var old=Feed(dec,Tweet("2136000000000000004","2026-10-02T12:00Z","The global reset has landed."));OK(old.Count==1,"retain history beyond seven days");
-var one=new Book();Timeline.Merge(one,old);OK(ResetCopy.Lines(one,dec).Length==1&&ResetCopy.Lines(one,dec)[0].StartsWith("上一次重置于："),"no future heading/rows");
+var one=new Book();Timeline.Merge(one,old);OK(ResetCopy.Lines(one,dec).Length==2&&ResetCopy.Lines(one,dec)[0].StartsWith("上一次Tibo重置于："),"no future heading/rows");
 bool rejected=false;try{Sources.ParseEvents(Engine.Json().DeserializeObject("{\"profile\":{\"handle\":\"thsottiaux\"},\"stale\":true,\"tweets\":[]}"),now);}catch(System.IO.IOException){rejected=true;}OK(rejected,"stale cache cannot overwrite"); 
 // Real dashboard and dock render from the same book. Test both languages/themes at normal and 4K scales.
 var bt=Tests.DisplayDemo();bt.Notice=null;bt.ResetEvents=new List<Post>();var t=Engine.Now;Timeline.Merge(bt,new List<Post>{new Post{At=t-86400,Kind=Timeline.Report},new Post{At=t-3600,Due=t+86400,Kind=Timeline.Plan},new Post{At=t-3600,Due=t+172800,Kind=Timeline.Plan}});
 foreach(string lang in new[]{"zh","en"})foreach(int dpi in new[]{96,192})foreach(bool light in new[]{false,true}){Ui.Use(lang);using(var f=new Dashboard(true,true,bt))using(var bm=new Bitmap(950,1900))using(var g=Graphics.FromImage(bm))using(var c=new Chip(f.Canvas,null)){bm.SetResolution(dpi,dpi);f.Canvas.DPI=dpi;f.Canvas.QASeen=new List<string>();f.Canvas.Page(g,650,true);
-var lines=ResetCopy.Lines(bt,t);OK(lines.Length==3&&lines.All(l=>f.Canvas.QASeen.Contains(l)),"all rows on main dashboard");
+var lines=ResetCopy.Lines(bt,t);OK(lines.Length==4&&lines.All(l=>f.Canvas.QASeen.Contains(l)),"all rows on main dashboard");
 int extra=(lines.Length-1)*16;var area=new Rectangle(0,0,3840,2080);var spot=DockLayout.Place(area,area,dpi,true,0,extra);OK(area.Contains(spot.R)&&spot.R.Height==(Chip.CH+extra)*dpi/96,"dock placement accounts for every row");Chip.FitFailures=0;c.Light=light;c.PaintCard(g,spot.R,true);OK(Chip.FitFailures==0,"dock fits all text");}}
 Console.WriteLine("PASS "+n+" reset timeline assertions");}
 }}
