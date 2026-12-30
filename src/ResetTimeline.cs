@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Globalization;
@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 namespace Meter {
 // Everything stored in Unix seconds. A deadline is never an observation of a refill.
 internal static class Timeline {
-internal const string Plan="公开预告", Report="公开跟进";
+internal const string Plan="公开预告", Report="公开跟进", Roll="公开推送";
 static readonly DateTimeOffset Origin=new DateTimeOffset(1970,1,1,0,0,0,TimeSpan.Zero);
 const RegexOptions I=RegexOptions.IgnoreCase|RegexOptions.CultureInvariant;
 const string Day=@"(?<day>today|tomorrow|\d{4}-\d{2}-\d{2}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2}(?:,?\s+\d{4})?)";
@@ -46,9 +46,12 @@ foreach(Match m in matches){var ev=StampOf(p,m,false);if(ev!=null)events.Add(ev)
 if(matches.Count==0&&!Regex.IsMatch(clause,@"\b\d{1,2}(?::\d\d|\s*[ap]m)\b",I))
 foreach(Match m in DayOnly.Matches(clause)){var ev=StampOf(p,m,true);if(ev!=null)events.Add(ev);}
 }}return Dedup(events);}
-internal static long Time(Post p){return p.Kind==Report?p.At:p.Due;}
-internal static List<Post> Dedup(IEnumerable<Post> src){return src.Where(p=>p!=null&&p.At>0&&p.At<4102444800L&&Time(p)>0&&Time(p)<4102444800L)
-.GroupBy(p=>p.Kind+"/"+Time(p)).Select(g=>g.OrderByDescending(p=>p.At).ThenByDescending(p=>p.Id,StringComparer.Ordinal).First()).OrderBy(p=>Time(p)).ToList();}
+internal static long Time(Post p){return p.Kind==Plan&&p.Due>0?p.Due:p.At;}
+internal static bool IsKnown(Post p){return p.Kind==Roll||p.Kind==Report||p.Kind==Plan&&(p.Due>0||p.Precision=="pending");}
+internal static List<Post> Dedup(IEnumerable<Post> src){var rows=src.Where(p=>p!=null&&IsKnown(p)&&p.At>0&&p.At<4102444800L&&Time(p)>0&&Time(p)<4102444800L&&p.Due>=0&&p.Due<4102444800L).ToList();
+ var primary=rows.Where(p=>p.Provider==Monitor.NR&&!string.IsNullOrEmpty(p.EventId)).GroupBy(p=>p.EventId).Select(g=>g.OrderByDescending(p=>p.Revision).ThenByDescending(p=>p.At).First()).ToList();
+ var keys=new HashSet<string>(primary.Select(p=>p.Kind+"/"+p.Id));var moments=new HashSet<string>(primary.Select(p=>p.Kind+"/"+Time(p)));
+ return primary.Concat(rows.Where(p=>(p.Provider!=Monitor.NR||string.IsNullOrEmpty(p.EventId))&&!keys.Contains(p.Kind+"/"+p.Id)&&!moments.Contains(p.Kind+"/"+Time(p))).GroupBy(p=>p.Kind+"/"+Time(p)).Select(g=>g.OrderByDescending(p=>p.At).ThenByDescending(p=>p.Id,StringComparer.Ordinal).First())).OrderBy(Time).ToList();}
 internal static void Merge(Book b,List<Post> fresh){var prior=b.ResetEvents??new List<Post>();if(b.Notice!=null)prior=new List<Post>(prior.Concat(new[]{b.Notice}));
 var all=Dedup(prior.Concat(fresh));b.ResetEvents=all; b.Notice=all.OrderByDescending(p=>p.At).ThenByDescending(p=>p.Due).FirstOrDefault();}
 internal static List<Post> Events(Book b){return Dedup((b.ResetEvents??new List<Post>()).Concat(new[]{b.Notice}));}
@@ -57,7 +60,8 @@ internal static List<Post> Select(Book b,long now){var all=Events(b);var covered
 foreach(var r in all.Where(p=>p.Kind==Report&&p.At<=now)){var prior=all.Where(p=>p.Kind==Plan&&p.Due<=r.At&&p.At<r.At&&!covered.Contains(p.Due)&&Math.Abs(p.Due-r.At)<=36*3600)
 .OrderBy(p=>Math.Abs(p.Due-r.At)).ThenBy(p=>p.Due).FirstOrDefault();if(prior!=null)covered.Add(prior.Due);}
 var kept=all.Where(p=>p.Kind==Report||!covered.Contains(p.Due)).ToList();
-var result=kept.Where(p=>p.Kind==Plan&&p.Due>now).OrderBy(p=>p.Due).ToList();
+var result=kept.Where(p=>p.Kind==Plan&&(p.Due>now||p.Due==0&&p.Precision=="pending"&&p.At<=now&&now-p.At<86400)).OrderBy(p=>p.Due==0?long.MaxValue:p.Due).ToList();
+ result.AddRange(kept.Where(p=>p.Kind==Roll&&p.At<=now&&now-p.At<86400).OrderByDescending(p=>p.At));
 var past=kept.Where(p=>p.Kind==Report&&Time(p)<=now).OrderByDescending(Time).ThenByDescending(p=>p.Kind==Report).FirstOrDefault();if(past!=null)result.Add(past);return result;}
 }
 }

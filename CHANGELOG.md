@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.13
+
+- Show verified Tibo announcements, rollouts, and confirmations as distinct states in both panels and both languages. Keep the local account observation separate.
+- Apply event revisions, suppress withdrawn posts and stale rollouts, and only show sourced deadlines. Poll public reset news every five minutes.
+
 ## 0.6.12-alpha
 
 - Separate **Last Tibo reset** (public reporting) from **Last actual reset** (the first corroborated local observation of a weekly refill). Hover to see the observation interval. A normal 5-hour refresh does not count.
