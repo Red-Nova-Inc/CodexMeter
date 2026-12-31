@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.14
+
+- Cross-check the latest completed reset shown by both trackers with the primary API's rollout post ID and UTC timestamp. Recover confirmed resets missing from the structured feed.
+- Preserve previously cross-checked records across temporary page failures and expiry; explicit retractions or conflicting corrected evidence still take precedence.
+- Do not treat announced deadlines or forecasts as confirmed resets. Account-specific reset observations remain separate.
+
 ## 0.6.13
 
 - Show verified Tibo announcements, rollouts, and confirmations as distinct states in both panels and both languages. Keep the local account observation separate.
